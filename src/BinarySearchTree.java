@@ -14,7 +14,6 @@ public class BinarySearchTree {
 
     private TreeNode root;
 
-
     public BinarySearchTree() {
         root = null;
     }
@@ -26,7 +25,6 @@ public class BinarySearchTree {
         root = addNode(root, new TreeNode(obj));
     }
 
-
     private TreeNode addNode(TreeNode rootNode, TreeNode newNode) {
         if (rootNode == null) {
             return newNode;
@@ -34,12 +32,9 @@ public class BinarySearchTree {
             TreeKey newID = newNode.data.getKey();
             TreeKey rootID = rootNode.data.getKey();
 
-
             if (newID.isLessThan(rootID)) {
                 rootNode.left = addNode(rootNode.left, newNode);
-            }
-
-            else if (rootID.isLessThan(newID)) {
+            } else if (rootID.isLessThan(newID)) {
                 rootNode.right = addNode(rootNode.right, newNode);
             }
 
@@ -47,7 +42,6 @@ public class BinarySearchTree {
             return rootNode;
         }
     }
-
 
     public TreeObject find(TreeKey key) {
         if (key == null) {
@@ -60,11 +54,9 @@ public class BinarySearchTree {
         return null;
     }
 
-
     public Patient find(PatientID id) {
         return (Patient) find((TreeKey) id);
     }
-
 
     private TreeNode findNode(TreeNode rootNode, TreeKey key) {
         if (rootNode == null) {
@@ -74,19 +66,17 @@ public class BinarySearchTree {
         TreeKey rootID = rootNode.data.getKey();
 
         if (key.match(rootID)) {
-            return rootNode; // Found!
+            return rootNode;
         } else if (key.isLessThan(rootID)) {
-            return findNode(rootNode.left, key); // Search left subtree
+            return findNode(rootNode.left, key);
         } else {
-            return findNode(rootNode.right, key); // Search right subtree
+            return findNode(rootNode.right, key);
         }
     }
-
 
     public void print() {
         printTree(root);
     }
-
 
     private void printTree(TreeNode rootNode) {
         if (rootNode != null) {
@@ -95,4 +85,32 @@ public class BinarySearchTree {
             printTree(rootNode.right);
         }
     }
+
+
+    public class Iterator {
+        private Stack<TreeNode> iterationStack;
+
+        public Iterator() {
+            iterationStack = new Stack<TreeNode>(100);
+            findLeftmost(root, iterationStack);
+        }
+
+        private void findLeftmost(TreeNode startingNode, Stack<TreeNode> stack) {
+            TreeNode node = startingNode;
+            while (node != null) {
+                stack.push(node);
+                node = node.left;
+            }
+        }
+
+        public TreeObject next() {
+            TreeNode returnNode = iterationStack.pop();
+            if (returnNode == null) {
+                return null; // End of iteration
+            }
+            findLeftmost(returnNode.right, iterationStack);
+            return returnNode.data;
+        }
+    }
+
 }

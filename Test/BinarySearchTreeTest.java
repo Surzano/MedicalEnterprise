@@ -113,4 +113,56 @@ public class BinarySearchTreeTest {
         assertNotNull(intTree.find(new IntKey(1)), "Should find 1 in integer BST.");
         assertNull(intTree.find(new IntKey(99)), "Should return null for 99.");
     }
+    @Test
+    public void testIteratorOnEmptyTree() {
+        BinarySearchTree tree = new BinarySearchTree();
+        BinarySearchTree.Iterator iter = tree.new Iterator();
+        assertNull(iter.next(), "Iterator on empty tree should immediately return null.");
+    }
+
+    @Test
+    public void testIteratorReturnsPatientsInSortedOrder() {
+        BinarySearchTree tree = new BinarySearchTree();
+
+        Patient pMiller = new Patient(new PatientID(new Name("David", "Miller"), LocalDate.of(1985, 6, 15)));
+        Patient pAdams  = new Patient(new PatientID(new Name("Bob", "Adams"), LocalDate.of(1992, 3, 10)));
+        Patient pSmith2 = new Patient(new PatientID(new Name("Alice", "Smith"), LocalDate.of(1978, 11, 22)));
+        Patient pClark  = new Patient(new PatientID(new Name("Charlie", "Clark"), LocalDate.of(2001, 7, 4)));
+        Patient pSmith1 = new Patient(new PatientID(new Name("Alice", "Smith"), LocalDate.of(1965, 1, 1)));
+
+        // Insert out of order
+        tree.add(pMiller);
+        tree.add(pAdams);
+        tree.add(pSmith2);
+        tree.add(pClark);
+        tree.add(pSmith1);
+
+        BinarySearchTree.Iterator iter = tree.new Iterator();
+        assertEquals(pAdams,  iter.next());
+        assertEquals(pClark,  iter.next());
+        assertEquals(pMiller, iter.next());
+        assertEquals(pSmith1, iter.next()); // Older DOB comes first
+        assertEquals(pSmith2, iter.next());
+        assertNull(iter.next(), "Iterator should return null after last patient.");
+    }
+
+    @Test
+    public void testMultipleIndependentIterators() {
+        BinarySearchTree tree = new BinarySearchTree();
+
+        Patient p1 = new Patient(new PatientID(new Name("Bob", "Adams"), LocalDate.of(1990, 1, 1)));
+        Patient p2 = new Patient(new PatientID(new Name("David", "Miller"), LocalDate.of(1990, 1, 1)));
+        tree.add(p2);
+        tree.add(p1);
+
+        BinarySearchTree.Iterator iter1 = tree.new Iterator();
+        BinarySearchTree.Iterator iter2 = tree.new Iterator();
+
+        assertEquals(p1, iter1.next());
+        assertEquals(p1, iter2.next());
+        assertEquals(p2, iter1.next());
+        assertEquals(p2, iter2.next());
+        assertNull(iter1.next());
+        assertNull(iter2.next());
+    }
 }
